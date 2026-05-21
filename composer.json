@@ -25,7 +25,8 @@
   "prefer-stable": true,
   "require": {
     "php": ">=5.6",
-    "afragen/wp-dismiss-notice": "*"
+    "afragen/wp-dismiss-notice": "*",
+    "ext-json": "*"
   },
   "support": {
     "issues": "https://github.com/afragen/wp-dependency-installer/issues",
