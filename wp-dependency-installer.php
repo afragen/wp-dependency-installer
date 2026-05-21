@@ -24,6 +24,14 @@ if ( ! class_exists( 'WP_Dependency_Installer' ) ) {
 	 * Class WP_Dependency_Installer
 	 */
 	class WP_Dependency_Installer {
+
+        /**
+         * Config files to take into account.
+         *
+         * @var string[]
+         */
+        public static $config_files = ['wp-dependencies.json'];
+
 		/**
 		 * Holds the JSON file contents.
 		 *
@@ -116,7 +124,7 @@ if ( ! class_exists( 'WP_Dependency_Installer' ) ) {
 
 		/**
 		 * Let's get going.
-		 * First load data from wp-dependencies.json if present.
+		 * First load data from config files if present.
 		 * Then load hooks needed to run.
 		 *
 		 * @param string $caller Path to plugin or theme calling the framework.
@@ -125,7 +133,12 @@ if ( ! class_exists( 'WP_Dependency_Installer' ) ) {
 		 */
 		public function run( $caller = false ) {
 			$caller = ! $caller ? self::$caller : $caller;
-			$config = $this->json_file_decode( $caller . '/wp-dependencies.json' );
+
+            $config = [];
+            foreach ( self::$config_files as $file ) {
+                $config = array_merge( $config, $this->json_file_decode( $caller . '/' . $file ) ?: [] );
+            }
+
 			if ( ! empty( $config ) ) {
 				$this->register( $config, $caller );
 			}
