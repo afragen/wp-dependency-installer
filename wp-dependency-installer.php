@@ -463,29 +463,27 @@ if ( ! class_exists( 'WP_Dependency_Installer' ) ) {
 				];
 			}
 
-			if ( null === $result ) {
+			if ( null === $result || false === $result ) {
 				return [
 					'status'  => 'error',
-					'message' => esc_html__( 'Plugin download failed' ),
+					'message' => null === $result ? esc_html__( 'Plugin download failed' ) : esc_html__( 'Plugin installation failed' ),
 				];
 			}
 
 			wp_cache_flush();
 			if ( $this->is_required( $slug ) ) {
 				$result = $this->activate( $slug );
-				if ( ! is_wp_error( $result ) ) {
-					return [
-						'status'  => 'updated',
-						'slug'    => $slug,
-						/* translators: %s: Plugin name */
-						'message' => sprintf( esc_html__( '%s has been installed and activated.' ), $this->config[ $slug ]['name'] ),
-						'source'  => $this->config[ $slug ]['source'],
-					];
+				if ( is_wp_error( $result ) || 'error' === $result['status'] ) {
+					return $result;
 				}
-			}
 
-			if ( is_wp_error( $result ) || ( true !== $result && 'error' === $result['status'] ) ) {
-				return $result;
+				return [
+					'status'  => 'updated',
+					'slug'    => $slug,
+					/* translators: %s: Plugin name */
+					'message' => sprintf( esc_html__( '%s has been installed and activated.' ), $this->config[ $slug ]['name'] ),
+					'source'  => $this->config[ $slug ]['source'],
+				];
 			}
 
 			return [
