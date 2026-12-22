@@ -963,10 +963,9 @@ if ( ! class_exists( 'WP_Dependency_Installer' ) ) {
 
 			// dot org should not have auth header.
 			// phpcs:ignore WordPress.WP.CapitalPDangit.Misspelled
-			if ( 'wordpress' === $host ) {
+			if ( 'wordpress' === $host && $url === $package['download_link'] ) {
 				unset( $args['headers']['Authorization'] );
 			}
-			remove_filter( 'http_request_args', [ $this, 'add_basic_auth_headers' ] );
 
 			return $args;
 		}
